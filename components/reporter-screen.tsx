@@ -24,9 +24,9 @@ const LANG_META: Record<Language, { flag: string; name: string; locale: string }
 }
 
 const AGENT_GREETINGS: Record<Language, string> = {
-  sg: "Salam! I am the BanjirAlert AI Agent. Please share a photo or description of the flood situation in your area.",
-  my: "Salam! Saya BanjirAlert AI Agent. Sila kongsikan gambar atau penerangan situasi banjir di kawasan anda.",
-  id: "Salam! Saya BanjirAlert AI Agent. Silakan bagikan foto atau deskripsi situasi banjir di area Anda.",
+  sg: "Hello! I am the BanjirAlert AI Agent. Please share a photo or description of the flood situation in your area.",
+  my: "Halo! Saya BanjirAlert AI Agent. Sila kongsikan gambar atau penerangan situasi banjir di kawasan anda.",
+  id: "Halo! Saya BanjirAlert AI Agent. Silakan bagikan foto atau deskripsi situasi banjir di area Anda.",
   th: "สวัสดี! ฉันคือ BanjirAlert AI Agent กรุณาแชร์รูปภาพหรือคำอธิบายสถานการณ์น้ำท่วมในพื้นที่ของคุณ",
 }
 
