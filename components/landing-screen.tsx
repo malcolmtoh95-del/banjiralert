@@ -106,22 +106,27 @@ export function LandingScreen({ onEnter }: LandingScreenProps) {
           }}
         >
           {/* Logo container */}
-          <div
-            className="rounded-3xl overflow-hidden flex items-center justify-center"
+          <div className="relative rounded-3xl overflow-hidden flex items-center justify-center"
             style={{
               width: 120,
               height: 120,
-              background: "var(--card)",
-              border: "1px solid var(--border)",
-              boxShadow: "0 0 40px rgba(59,130,246,0.2), 0 8px 32px rgba(0,0,0,0.3)",
+              background: "linear-gradient(180deg, rgba(59,130,246,0.16), rgba(15,23,42,0.95))",
+              border: "1px solid rgba(96,165,250,0.18)",
+              boxShadow: "0 0 40px rgba(59,130,246,0.18), 0 8px 32px rgba(0,0,0,0.24)",
             }}
           >
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background: "radial-gradient(circle at 30% 30%, rgba(96,165,250,0.24), transparent 45%)",
+              }}
+            />
             <Image
               src="/AppLogo.png"
               alt="BanjirAlert Logo"
               width={110}
               height={110}
-              className="object-contain"
+              className="object-contain relative z-10"
               priority
             />
           </div>
