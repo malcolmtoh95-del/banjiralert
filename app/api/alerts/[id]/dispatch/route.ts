@@ -1,51 +1,34 @@
-import { NextRequest, NextResponse } from "next/server"
-import { store } from "@/lib/store"
-
-export async function POST(
-  req: NextRequest,
-  context: { params: Promise<{ id: string }> },
-) {
-  const { id } = await context.params
-  const body = await req.json()
-  const { teamId, teamName, message } = body as {
-    teamId: string
-    teamName: string
-    message?: string
-  }
-
-  if (!teamId || !teamName) {
-    return NextResponse.json(
-      { error: "teamId and teamName are required" },
-      { status: 400 },
-    )
-  }
-
-  const alerts = store.getAlerts()
-  const alert = alerts.find((a) => a.id === id)
-  if (!alert) {
-    return NextResponse.json({ error: "Alert not found" }, { status: 404 })
-  }
-
-  const dispatch = store.addDispatch({
-    id: `D${Date.now()}`,
-    alertId: id,
-    teamId,
-    teamName,
-    message,
-    timestamp: new Date().toISOString(),
-  })
-
-  // Return the updated alert
-  const updated = store.getAlerts().find((a) => a.id === id)
-
-  return NextResponse.json({ dispatch, alert: updated })
+import { z } from "zod";
+import { store } from "@/lib/store";
+import { TEAMS } from "@/lib/types";
+import { api, HttpError, jsonBody } from "@/lib/http";
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+type Context = { params: Promise<{ id: string }> };
+export async function POST(req: Request, ctx: Context) {
+  return api(async () => {
+    const { id } = await ctx.params;
+    const body = z
+      .object({
+        teamId: z.string(),
+        message: z.string().trim().max(1000).default(""),
+      })
+      .parse(await jsonBody(req));
+    const team = TEAMS.find((t) => t.id === body.teamId);
+    if (!team) throw new HttpError("Choose a response team.");
+    if (!(await store.getAlerts()).some((a) => a.id === id))
+      throw new HttpError("Alert not found.", 404);
+    return store.addDispatch({
+      alertId: id,
+      teamId: team.id,
+      teamName: team.name,
+      message: body.message,
+    });
+  });
 }
-
-export async function GET(
-  _req: NextRequest,
-  context: { params: Promise<{ id: string }> },
-) {
-  const { id } = await context.params
-  const dispatches = store.getDispatches().filter((d) => d.alertId === id)
-  return NextResponse.json(dispatches)
+export async function GET(_req: Request, ctx: Context) {
+  return api(async () => {
+    const { id } = await ctx.params;
+    return (await store.getDispatches()).filter((d) => d.alertId === id);
+  });
 }

@@ -1,63 +1,76 @@
-"use client"
-
-import { useState } from "react"
-import { BottomNav, type Screen } from "@/components/bottom-nav"
-import { ReporterScreen } from "@/components/reporter-screen"
-import { CommandCenterScreen } from "@/components/command-center-screen"
-import { PlanningAgentScreen } from "@/components/planning-agent-screen"
-import { LandingScreen } from "@/components/landing-screen"
-
-type AppState = "landing" | "app"
-
+"use client";
+import { useEffect, useState } from "react";
+import { BottomNav, type Screen } from "@/components/bottom-nav";
+import { ReporterScreen } from "@/components/reporter-screen";
+import { CommandCenterScreen } from "@/components/command-center-screen";
+import { PlanningAgentScreen } from "@/components/planning-agent-screen";
+import { LandingScreen } from "@/components/landing-screen";
 export default function BanjirAlertApp() {
-  const [appState, setAppState] = useState<AppState>("landing")
-  const [activeScreen, setActiveScreen] = useState<Screen>("reporter")
-
-  if (appState === "landing") {
-    return (
-      <main
-        className="flex flex-col w-full"
-        style={{ height: "100dvh", background: "var(--background)", overflow: "hidden" }}
-      >
-        <LandingScreen onEnter={() => setAppState("app")} />
-      </main>
-    )
-  }
-
+  const [screen, setScreen] = useState<Screen | null>(null);
+  const [selectedAlert, setSelectedAlert] = useState("");
+  useEffect(() => {
+    const sync = () => {
+      const value = location.hash.slice(1);
+      setScreen(
+        ["reporter", "command", "planning"].includes(value)
+          ? (value as Screen)
+          : null,
+      );
+    };
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+  const navigate = (value: Screen) => {
+    setScreen(value);
+    location.hash = value;
+  };
+  if (!screen) return <LandingScreen onEnter={() => navigate("reporter")} />;
   return (
-    <main
-      className="flex flex-col w-full"
-      style={{
-        height: "100dvh",
-        background: "var(--background)",
-        position: "relative",
-        overflow: "hidden",
-      }}
-    >
-      {/* Screen container */}
-      <div className="flex-1 overflow-hidden relative">
-        <div
-          className="absolute inset-0 transition-opacity duration-200"
-          style={{ opacity: activeScreen === "reporter" ? 1 : 0, pointerEvents: activeScreen === "reporter" ? "auto" : "none" }}
-        >
-          <ReporterScreen />
+    <div className="app-shell">
+      <aside className="app-rail">
+        <a href="#" className="brand">
+          <img src="/AppLogo.png" alt="" width="40" height="40" />
+          <span>
+            Banjir<b>Alert</b>
+          </span>
+        </a>
+        <p className="rail-caption">Community flood intelligence</p>
+        <BottomNav activeScreen={screen} onNavigate={navigate} />
+        <p className="rail-footer">
+          From an observation
+          <br />
+          to a coordinated response.
+        </p>
+      </aside>
+      <main className="workspace">
+        <div className="prototype-strip">
+          <span className="status-dot" />
+          Working prototype · Reports are unverified. No emergency services are
+          contacted.
         </div>
-        <div
-          className="absolute inset-0 transition-opacity duration-200"
-          style={{ opacity: activeScreen === "command" ? 1 : 0, pointerEvents: activeScreen === "command" ? "auto" : "none" }}
-        >
-          <CommandCenterScreen />
+        <div hidden={screen !== "reporter"}>
+          <ReporterScreen
+            active={screen === "reporter"}
+            onSubmitted={(id) => {
+              setSelectedAlert(id);
+              navigate("command");
+            }}
+          />
         </div>
-        <div
-          className="absolute inset-0 transition-opacity duration-200"
-          style={{ opacity: activeScreen === "planning" ? 1 : 0, pointerEvents: activeScreen === "planning" ? "auto" : "none" }}
-        >
-          <PlanningAgentScreen />
-        </div>
-      </div>
-
-      {/* Bottom navigation */}
-      <BottomNav activeScreen={activeScreen} onNavigate={setActiveScreen} />
-    </main>
-  )
+        {screen === "command" && (
+          <CommandCenterScreen
+            selectedId={selectedAlert}
+            onPlan={(id) => {
+              setSelectedAlert(id);
+              navigate("planning");
+            }}
+          />
+        )}
+        {screen === "planning" && (
+          <PlanningAgentScreen selectedId={selectedAlert} />
+        )}
+      </main>
+    </div>
+  );
 }
