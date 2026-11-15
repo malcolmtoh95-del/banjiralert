@@ -4,13 +4,16 @@ import { BottomNav, type Screen } from "@/components/bottom-nav";
 import { ReporterScreen } from "@/components/reporter-screen";
 import { CommandCenterScreen } from "@/components/command-center-screen";
 import { PlanningAgentScreen } from "@/components/planning-agent-screen";
+import { DemoMode } from "@/components/demo-mode";
 import { LandingScreen } from "@/components/landing-screen";
 export default function BanjirAlertApp() {
   const [screen, setScreen] = useState<Screen | null>(null);
+  const [demo, setDemo] = useState(false);
   const [selectedAlert, setSelectedAlert] = useState("");
   useEffect(() => {
     const sync = () => {
       const value = location.hash.slice(1);
+      setDemo(value === "demo");
       setScreen(
         ["reporter", "command", "planning"].includes(value)
           ? (value as Screen)
@@ -22,10 +25,19 @@ export default function BanjirAlertApp() {
     return () => window.removeEventListener("hashchange", sync);
   }, []);
   const navigate = (value: Screen) => {
+    setDemo(false);
     setScreen(value);
     location.hash = value;
   };
-  if (!screen) return <LandingScreen onEnter={() => navigate("reporter")} />;
+  const startDemo = () => {
+    setDemo(true);
+    location.hash = "demo";
+  };
+  if (demo) return <DemoMode onExit={() => navigate("reporter")} />;
+  if (!screen)
+    return (
+      <LandingScreen onEnter={() => navigate("reporter")} onDemo={startDemo} />
+    );
   return (
     <div className="app-shell">
       <aside className="app-rail">
@@ -47,7 +59,10 @@ export default function BanjirAlertApp() {
         <div className="prototype-strip">
           <span className="status-dot" />
           Working prototype · Reports are unverified. No emergency services are
-          contacted.
+          contacted.{" "}
+          <button className="demo-entry-link" onClick={startDemo}>
+            Explore demo mode →
+          </button>
         </div>
         <div hidden={screen !== "reporter"}>
           <ReporterScreen

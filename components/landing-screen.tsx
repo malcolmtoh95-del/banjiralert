@@ -1,6 +1,12 @@
 "use client";
 import { ArrowRight, Brain, Shield, ListChecks } from "lucide-react";
-export function LandingScreen({ onEnter }: { onEnter: () => void }) {
+export function LandingScreen({
+  onEnter,
+  onDemo,
+}: {
+  onEnter: () => void;
+  onDemo: () => void;
+}) {
   return (
     <main className="landing">
       <header className="landing-top">
@@ -24,9 +30,17 @@ export function LandingScreen({ onEnter }: { onEnter: () => void }) {
             Help turn what your community sees into a report people can review,
             a shared picture of the situation, and a plan for what comes next.
           </p>
-          <button className="primary" onClick={onEnter}>
-            Launch BanjirAlert <ArrowRight size={19} />
-          </button>
+          <div className="demo-landing-actions">
+            <button className="primary" onClick={onDemo}>
+              Explore interactive demo <ArrowRight size={19} />
+            </button>
+            <button className="secondary" onClick={onEnter}>
+              Launch BanjirAlert
+            </button>
+          </div>
+          <p className="subtext mt-4">
+            A three-step walkthrough · No setup required
+          </p>
           <p className="subtext mt-4">
             English · Bahasa Melayu · Bahasa Indonesia · ไทย
           </p>
